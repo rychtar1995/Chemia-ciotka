@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz – Fizykochemia (100+)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#101a30;
+      --card2:#0f1a2b;
+      --text:#eaf0ff;
+      --muted:#b9c6ff;
+      --line:rgba(255,255,255,.12);
+      --good:#22c55e;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --btn:#1f2a44;
+      --btn2:#1a2440;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(84,153,255,.25), transparent 60%),
+                  radial-gradient(900px 650px at 80% 0%, rgba(138,92,246,.20), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+    }
+    .app{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+    .topbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .badge{
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-inner{ padding:16px; }
+    h1,h2,h3{ margin:0 0 10px 0; }
+    h1{ font-size: clamp(18px, 2.8vw, 28px); letter-spacing:.2px; }
+    h2{ font-size: clamp(16px, 2.2vw, 22px); }
+    p{ margin: 8px 0; color: var(--muted); line-height:1.45; }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .col{ flex:1; min-width: 240px; }
+    .controls{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 680px){
+      .controls{ grid-template-columns: 1fr; }
+    }
+    label{ display:block; font-size: 13px; color: var(--muted); margin-bottom:6px; }
+    select, input[type="number"]{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.20);
+      color: var(--text);
+      outline:none;
+    }
+    .toggle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.20);
+    }
+    .toggle input{ transform: scale(1.2); }
+    .btn{
+      appearance:none;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor:pointer;
+      font-weight: 700;
+      letter-spacing:.2px;
+      transition: transform .05s ease, filter .15s ease, opacity .15s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(56,189,248,.18), rgba(99,102,241,.18));
+      border-color: rgba(168,85,247,.35);
+    }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .progress{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid var(--line);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(34,197,94,.95), rgba(56,189,248,.95));
+      transition: width .25s ease;
+    }
+    .qbox{
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .qmeta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+    .qtext{
+      font-size: clamp(16px, 2.3vw, 22px);
+      line-height:1.35;
+      margin: 0;
+    }
+    .answers{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .ans{
+      color: #fff;
+      text-align:left;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      transition: filter .15s ease, transform .05s ease, border-color .15s ease;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .ans:hover{ filter: brightness(1.08); }
+    .ans:active{ transform: translateY(1px); }
+    .key{
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      flex: 0 0 auto;
+      color: var(--muted);
+    }
+    .ans.correct{
+      border-color: rgba(34,197,94,.7);
+      background: rgba(34,197,94,.12);
+    }
+    .ans.wrong{
+      border-color: rgba(239,68,68,.7);
+      background: rgba(239,68,68,.10);
+    }
+    .explain{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      line-height:1.45;
+      display:none;
+    }
+    .explain.show{ display:block; }
+    .footer-actions{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin-top: 12px;
+      flex-wrap:wrap;
+    }
+    .small{
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .results{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:12px;
+    }
+    @media (max-width: 860px){
+      .results{ grid-template-columns: 1fr; }
+    }
+    .list{
+      margin:0;
+      padding:0;
+      list-style:none;
+      display:grid;
+      gap:10px;
+    }
+    .item{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.20);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .item b{ color: var(--text); }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 8px;
+    }
+    .pill.good{ border-color: rgba(34,197,94,.5); }
+    .pill.bad{ border-color: rgba(239,68,68,.5); }
+    .hidden{ display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="topbar">
+      <div class="badge">Quiz: Fizykochemia • jednokrotny wybór • 100+</div>
+      <div class="badge" id="statusBadge">Gotowy</div>
+    </div>
+
+    <!-- START -->
+    <section class="card" id="screenStart">
+      <div class="card-inner">
+        <h1>Quiz – Fizykochemia (na podstawie materiału)</h1>
+        <p>
+          Tryb: <b>jedna strona = jedno pytanie</b>. Po odpowiedzi zobaczysz wyjaśnienie i dopiero wtedy przechodzisz dalej.
+          Odpowiedzi są tasowane, więc poprawna nie “siedzi” zawsze pod A.
+        </p>
+
+        <div class="controls">
+          <div>
+            <label for="countSelect">Liczba pytań</label>
+            <select id="countSelect">
+              <option value="100">100</option>
+              <option value="110">110</option>
+              <option value="120" selected>120</option>
+            </select>
+          </div>
+
+          <div class="toggle">
+            <div>
+              <div style="font-weight:800;">Losuj kolejność pytań</div>
+              <div class="small">Polecane, żeby każdy test był trochę inny.</div>
+            </div>
+            <input type="checkbox" id="shuffleQuestions" checked />
+          </div>
+
+          <div class="toggle">
+            <div>
+              <div style="font-weight:800;">Pokazuj wyjaśnienie</div>
+              <div class="small">Wyjaśnienie pojawia się po zaznaczeniu odpowiedzi.</div>
+            </div>
+            <input type="checkbox" id="showExplain" checked />
+          </div>
+
+          <div class="toggle">
+            <div>
+              <div style="font-weight:800;">Tryb nauki (bez presji)</div>
+              <div class="small">Wynik jest liczony normalnie, ale interfejs bardziej “na spokojnie”.</div>
+            </div>
+            <input type="checkbox" id="studyMode" checked />
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn primary" id="btnStart">Start</button>
+          <button class="btn" id="btnPreview">Podgląd puli pytań</button>
+          <div class="small" id="poolInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="card hidden" id="screenQuiz">
+      <div class="card-inner">
+        <div class="qmeta">
+          <div class="badge" id="qCounter">Pytanie 1/120</div>
+          <div class="badge" id="scoreBadge">Wynik: 0</div>
+        </div>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+
+        <div class="qbox" style="margin-top:12px;">
+          <p class="qtext" id="qText">—</p>
+          <div class="answers" id="answers"></div>
+
+          <div class="explain" id="explainBox"></div>
+
+          <div class="footer-actions">
+            <button class="btn" id="btnQuit">Zakończ test</button>
+            <div class="row">
+              <button class="btn" id="btnPrev">Wstecz</button>
+              <button class="btn primary" id="btnNext" disabled>Dalej</button>
+            </div>
+          </div>
+          <p class="small" id="hintLine" style="margin-top:10px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="card hidden" id="screenResults">
+      <div class="card-inner">
+        <h2>Wyniki</h2>
+        <div class="results">
+          <div class="item">
+            <h3 style="margin:0 0 8px 0;">Podsumowanie</h3>
+            <p id="summaryLine" style="margin-top:0;"></p>
+            <div class="progress" style="margin:10px 0 12px;"><div class="bar" id="resultBar"></div></div>
+            <div class="row">
+              <button class="btn primary" id="btnRestart">Zacznij od nowa</button>
+              <button class="btn" id="btnReviewWrong">Pokaż błędne pytania</button>
+            </div>
+            <p class="small" style="margin-top:10px;">
+              Tip: jeśli chcesz stricte egzaminowo — ustaw 100 pytań i losowanie kolejności.
+            </p>
+          </div>
+
+          <div class="item">
+            <h3 style="margin:0 0 8px 0;">Błędne pytania</h3>
+            <ul class="list" id="wrongList">
+              <li class="small">—</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREVIEW -->
+    <section class="card hidden" id="screenPreview">
+      <div class="card-inner">
+        <h2>Podgląd puli pytań</h2>
+        <p class="small">To tylko lista tematów/pytania — sam test startuje z ekranu głównego.</p>
+        <ul class="list" id="previewList"></ul>
+        <div class="footer-actions">
+          <button class="btn" id="btnBackFromPreview">Wróć</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ---------- helpers ----------
+    const $ = (sel) => document.querySelector(sel);
+    const escapeHtml = (s) =>
+      s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+
+    function shuffle(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]] = [arr[j],arr[i]];
+      }
+      return arr;
+    }
+
+    function buildQuestion(bankItem){
+      const options = [bankItem.correct, ...bankItem.wrong];
+      shuffle(options);
+      const correctIndex = options.indexOf(bankItem.correct);
+      return {
+        q: bankItem.q,
+        options,
+        correctIndex,
+        exp: bankItem.exp || "",
+        tag: bankItem.tag || ""
+      };
+    }
+
+    // ---------- question bank (120) ----------
+    // Zrobione na podstawie treści z pliku: Fizykochemia.docx
+    const BANK = [
+      // Podstawy: atomy, mole, jednostki
+      { tag:"Podstawy", q:"Masa atomowa to…", correct:"średnia ważona masa atomów danego pierwiastka wyrażona w unitach (u)", wrong:["masa jednego protonu w kg","liczba protonów w jądrze (Z)","masa molowa zawsze równa 1 g/mol"], exp:"W materiale: masa atomowa = średnia ważona masa atomów pierwiastka w jednostkach u." },
+      { tag:"Podstawy", q:"1 u (unit) to w przybliżeniu:", correct:"1,66 × 10⁻²⁷ kg", wrong:["1,66 × 10⁻²³ kg","6,02 × 10²³ kg","1,00 × 10⁻²⁷ kg"], exp:"W materiale podano: 1 u = 1,66 × 10⁻²⁷ kg." },
+      { tag:"Podstawy", q:"W warunkach normalnych (0°C i 1013 hPa) 1 mol gazu zajmuje:", correct:"22,4 dm³", wrong:["2,24 dm³","224 dm³","24,0 dm³"], exp:"W materiale: 1 mol = 22,4 dm³ gazu (warunki normalne)." },
+      { tag:"Podstawy", q:"Liczba atomowa Z oznacza:", correct:"liczbę protonów w jądrze atomu", wrong:["liczbę neutronów w jądrze","masę atomową w unitach","liczbę elektronów walencyjnych zawsze = 8"], exp:"W materiale: Z = liczba protonów, definiuje pierwiastek." },
+      { tag:"Obliczenia", q:"Ile moli sodu jest w 230 g Na? (M(Na)=23 g/mol)", correct:"10 mol", wrong:["1 mol","100 mol","0,1 mol"], exp:"n = m/M = 230/23 = 10 mol." },
+      { tag:"Podstawy", q:"Izotopy to atomy tego samego pierwiastka różniące się:", correct:"liczbą masową", wrong:["liczbą atomową Z","rodzajem wiązania chemicznego","tym, że mają inny symbol pierwiastka"], exp:"W materiale: izotop = ten sam pierwiastek, inna liczba masowa." },
+      { tag:"Podstawy", q:"Który zestaw dotyczy izotopów wodoru wg materiału?", correct:"prot (1), deuter (2), tryt (3)", wrong:["prot (0), deuter (1), tryt (2)","prot (2), deuter (3), tryt (4)","deuter (1), tryt (2), prot (3)"], exp:"W materiale: prot 1, deuter 2, tryt 3 (liczby masowe)." },
+      { tag:"Podstawy", q:"Odmiana alotropowa oznacza:", correct:"tę samą substancję (pierwiastek), ale różne właściwości fizyczne/chemiczne", wrong:["różne pierwiastki o podobnych właściwościach","zawsze mieszaninę jednorodną","związek jonowy o zmiennym składzie"], exp:"W materiale: alotropia = odmiany tego samego pierwiastka o innych właściwościach." },
+      { tag:"Podstawy", q:"Która odmiana fosforu wg materiału jest samozapalna i magazynowana pod wodą?", correct:"fosfor biało-żółty", wrong:["fosfor czerwony","fosfor czarny","fosfor fioletowy"], exp:"W materiale: biało-żółty – samozapalny, magazynowany pod wodą." },
+      { tag:"Podstawy", q:"Który materiał wg notatek przewodzi prąd elektryczny?", correct:"grafit", wrong:["dwutlenek krzemu SiO₂ (zawsze)","woda destylowana (zawsze)","tlenek magnezu MgO (zawsze)"], exp:"W materiale: grafit przewodzi prąd." },
+
+      // Elektroujemność, reaktywność, energia
+      { tag:"Podstawy", q:"Elektroujemność pierwiastka to:", correct:"zdolność pierwiastka do przyciągania elektronów", wrong:["zdolność oddawania protonów w wodzie","liczba atomowa Z","masa molowa związku"], exp:"W materiale: elektroujemność = zdolność przyciągania elektronów." },
+      { tag:"Podstawy", q:"Najbardziej elektroujemnym pierwiastkiem wg materiału jest:", correct:"fluor", wrong:["sód","magnez","węgiel"], exp:"W notatkach: najbardziej elektroujemny jest fluor." },
+      { tag:"Podstawy", q:"Reaktywność pierwiastka oznacza:", correct:"zdolność/szybkość wchodzenia w reakcje chemiczne", wrong:["zdolność tworzenia tylko wiązań jonowych","ilość moli w próbce","masę atomową w unitach"], exp:"W materiale: reaktywność = zdolność (szybkość) reakcji." },
+      { tag:"Podstawy", q:"Która grupa w układzie okresowym została wskazana jako bardzo reaktywna (litowce/metale alkaliczne)?", correct:"grupa I", wrong:["grupa VIII","grupa XIII","grupa XVII"], exp:"W materiale: litowce = grupa I, metale alkaliczne." },
+      { tag:"Podstawy", q:"W materiale wspomniano, że wodór przy rozprężaniu się:", correct:"rozgrzewa się", wrong:["zawsze się skrapla","zawsze się ochładza do 0°C","nie zmienia temperatury"], exp:"W notatkach: wodór przy rozprężaniu się rozgrzewa (wg materiału)." },
+      { tag:"Podstawy", q:"Reakcja egzoenergetyczna to taka, która:", correct:"wydziela ciepło", wrong:["pochłania ciepło","zawsze tworzy osad","zawsze jest endotermiczna"], exp:"W materiale: egzoenergetyczna = wydzielanie ciepła." },
+      { tag:"Podstawy", q:"Reakcja endoenergetyczna to taka, która:", correct:"pochłania ciepło", wrong:["wydziela ciepło","zawsze wydziela CO₂","zawsze jest spalaniem"], exp:"W materiale: endoenergetyczna = pochłanianie ciepła." },
+
+      // Typy reakcji + przykłady
+      { tag:"Reakcje", q:"S + O₂ → SO₂ + Q jest przykładem:", correct:"syntezy (łączenia) i reakcji egzoenergetycznej", wrong:["analizy (rozkładu) i reakcji endoenergetycznej","wymiany podwójnej (zobojętniania)","wytrącania osadu"], exp:"W materiale: synteza + Q (ciepło) = egzoenergetyczna." },
+      { tag:"Reakcje", q:"Reakcja analizy (rozkładu) z notatek to:", correct:"CaCO₃ → CaO + CO₂", wrong:["NaOH + HCl → NaCl + H₂O","Zn + 2 HCl → ZnCl₂ + H₂","ZnSO₄ + 2 NaOH → Zn(OH)₂ + Na₂SO₄"], exp:"W materiale: CaCO3 rozkłada się do CaO i CO2." },
+      { tag:"Reakcje", q:"Zn + 2 HCl → ZnCl₂ + H₂ jest przykładem:", correct:"wymiany pojedynczej", wrong:["wymiany podwójnej","syntezy","wytrącania"], exp:"W notatkach: to wymiana pojedyncza." },
+      { tag:"Reakcje", q:"2 Na + 2 H₂O → 2 NaOH + H₂ + Q to reakcja:", correct:"wymiany pojedynczej i egzoenergetyczna", wrong:["analizy i endoenergetyczna","syntezy i endoenergetyczna","zobojętniania"], exp:"W materiale: wymiana pojedyncza, powstaje H2 i wydziela się ciepło." },
+      { tag:"Reakcje", q:"NaOH + HCl → NaCl + H₂O + Q to reakcja:", correct:"wymiany podwójnej (zobojętniania)", wrong:["wymiany pojedynczej","syntezy","analizy"], exp:"W notatkach: wymiana podwójna, zobojętnianie, +Q." },
+      { tag:"Reakcje", q:"ZnSO₄ + 2 NaOH → Zn(OH)₂↓ + Na₂SO₄ to reakcja:", correct:"wytrącania (strąceniowa)", wrong:["syntezy","analizy","spalania całkowitego"], exp:"W materiale: powstaje osad Zn(OH)2." },
+      { tag:"Reakcje", q:"Wiązanie jonowe jest typowe dla:", correct:"związków jonowych (np. sól), a nie cząsteczek z tego samego pierwiastka", wrong:["zawsze alkanów","zawsze alkoholi","tylko tlenków niemetali"], exp:"W notatkach: związki jonowe mają wiązania jonowe." },
+      { tag:"Reakcje", q:"W materiale: związki jonowe w postaci stałej:", correct:"nie przewodzą prądu", wrong:["zawsze przewodzą prąd","przewodzą lepiej niż metale","przewodzą tylko w próżni"], exp:"W notatkach: w postaci stałej nie przewodzą prądu." },
+
+      // Stopnie utlenienia / nazewnictwo z notatek
+      { tag:"Stopnie utlenienia", q:"W notatkach: H₂SO₄ nazwano jako:", correct:"kwas siarkowy sześć", wrong:["kwas siarkowy cztery","kwas azotowy pięć","kwas chlorowy trzy"], exp:"W materiale: H2SO4 – kwas siarkowy (VI)." },
+      { tag:"Stopnie utlenienia", q:"W notatkach: H₂SO₃ to:", correct:"kwas siarkowy cztery", wrong:["kwas siarkowy sześć","kwas siarkowodorowy","oleum"], exp:"W materiale: H2SO3 – kwas siarkowy (IV)." },
+      { tag:"Stopnie utlenienia", q:"W notatkach: H₂S (siarkowodór) ma stopień utlenienia siarki:", correct:"−2", wrong:["+6","+4","+2"], exp:"W materiale: dla H2S podano x = -2." },
+      { tag:"Nazewnictwo", q:"Fe₂(SO₄)₃ w notatkach to:", correct:"siarczan (VI) żelaza", wrong:["siarczyn (IV) żelaza","węglan żelaza","chlorek żelaza"], exp:"W materiale wskazano: Fe2(SO4)3 – siarczan (VI) żelaza." },
+      { tag:"Nazewnictwo", q:"KMnO₄ w notatkach opisano jako:", correct:"nadmanganian (VII) potasu", wrong:["manganian (VI) potasu","siarczan (VI) potasu","wodorowęglan potasu"], exp:"W materiale: KMnO4 – nadmanganian siedem potasu." },
+      { tag:"Nazewnictwo", q:"NaHCO₃ wg notatek to:", correct:"wodorosól – wodorowęglan sodu", wrong:["tlenek sodu","wodorotlenek sodu","chlorek sodu"], exp:"W materiale: NaHCO3 – wodorosól, wodorowęglan sodu." },
+
+      // Układy rozproszone
+      { tag:"Mieszaniny", q:"Zawiesina to układ, gdzie fazą rozpraszającą jest:", correct:"ciecz, a fazą rozproszoną ciało stałe", wrong:["gaz, a fazą rozproszoną ciecz","ciecz, a fazą rozproszoną gaz","gaz, a fazą rozproszoną ciało stałe"], exp:"W materiale: zawiesina = ciecz + ciało stałe." },
+      { tag:"Mieszaniny", q:"Emulsja to układ:", correct:"ciecz w cieczy (obie fazy ciecz)", wrong:["ciało stałe w cieczy","gaz w cieczy","ciało stałe w gazie"], exp:"W notatkach: emulsja – faza rozproszona ciecz, faza rozpraszająca ciecz." },
+      { tag:"Mieszaniny", q:"Aerozol wg notatek to:", correct:"powietrze jako faza rozpraszająca, a faza rozproszona to ciecz i/lub ciało stałe", wrong:["ciecz jako faza rozpraszająca, a gaz rozproszony","ciało stałe jako faza rozpraszająca, a ciecz rozproszona","zawsze gaz w gazie"], exp:"W materiale: aerozol – powietrze + drobiny cieczy/ciała stałego." },
+      { tag:"Mieszaniny", q:"Dym wg notatek to:", correct:"powietrze + faza rozproszona: ciało stałe (sadza) oraz inne składniki", wrong:["czysta para wodna","tylko CO₂ w powietrzu","wyłącznie gaz w gazie"], exp:"W materiale: dym – powietrze + sadza, gazy palne, niespalony materiał." },
+
+      // Gęstość względna par/gazów
+      { tag:"Gazy", q:"Wzór na gęstość względem powietrza z notatek to:", correct:"Dp = M / 29", wrong:["Dp = 29 / M","Dp = M × 29","Dp = M / 22,4"], exp:"W materiale: Dp = M/29." },
+      { tag:"Gazy", q:"Jak interpretować Dp (gęstość względem powietrza)?", correct:"Dp>1 oznacza cięższy od powietrza, Dp<1 lżejszy", wrong:["Dp>1 oznacza lżejszy od powietrza","Dp nie ma związku z porównaniem do powietrza","Dp zawsze równe 1"], exp:"Dp to porównanie gęstości do powietrza." },
+      { tag:"Gazy", q:"Dp dla SO₂ (M≈64) wg notatek wynosi około:", correct:"2,21", wrong:["0,55","1,10","0,90"], exp:"W materiale: Dp SO2 = 2,21 (64/29 ≈ 2,21)." },
+      { tag:"Gazy", q:"Dp dla O₂ (M=32) wynosi około:", correct:"1,10", wrong:["2,21","0,90","0,55"], exp:"32/29 ≈ 1,10." },
+      { tag:"Gazy", q:"Dp dla CO (M=28) wynosi około:", correct:"0,90", wrong:["1,59","2,00","1,10"], exp:"28/29 ≈ 0,97; w notatkach: ~0,9." },
+      { tag:"Gazy", q:"Dp dla CH₄ (M=16) wynosi około:", correct:"0,55", wrong:["2,00","1,10","1,59"], exp:"16/29 ≈ 0,55." },
+      { tag:"Gazy", q:"Dp dla C₄H₁₀ (M=58) wynosi około:", correct:"2,00", wrong:["0,55","1,10","0,90"], exp:"58/29 = 2,0." },
+      { tag:"Gazy", q:"Dp dla etanolu C₂H₅OH (M=46) wynosi około:", correct:"1,59", wrong:["0,55","2,21","0,90"], exp:"46/29 ≈ 1,59." },
+
+      // Tlenki, wodorki, wodorotlenki, kwasy, sole
+      { tag:"Związki nieorg.", q:"Ogólny wzór tlenków wg notatek:", correct:"EₙOₘ", wrong:["HₙRₘ","M(OH)ₙ","R–OH"], exp:"W materiale: tlenki – EnOm." },
+      { tag:"Związki nieorg.", q:"W notatkach: tlenki niemetali są przeważnie:", correct:"gazami", wrong:["zawsze cieczami","zawsze metalami","zawsze rozpuszczalne w wodzie"], exp:"W materiale: tlenki niemetali przeważnie gazy (wyjątki jak woda, P2O5 itd.)." },
+      { tag:"Związki nieorg.", q:"W notatkach: tlenki metali są przeważnie:", correct:"ciałami stałymi", wrong:["gazami","cieczami","zawsze rozpuszczalne w wodzie"], exp:"W materiale: tlenki metali przeważnie ciała stałe." },
+      { tag:"Związki nieorg.", q:"Które grupy tlenków metali wg notatek są rozpuszczalne w wodzie tworząc związki?", correct:"grupa I i II", wrong:["tylko grupa VIII","grupa XVII","żadna grupa"], exp:"W materiale: grupa I i II." },
+      { tag:"Związki nieorg.", q:"Ogólny wzór wodorotlenków wg notatek to:", correct:"M(OH)ₙ", wrong:["EₙOₘ","HₙRₘ","R–CHO"], exp:"W materiale: wodorotlenki – M(OH)n." },
+      { tag:"Związki nieorg.", q:"W notatkach: wodorotlenki są:", correct:"niepalne", wrong:["zawsze palne","wybuchowe w każdym przypadku","zawsze gazowe"], exp:"W materiale: wodorotlenki – niepalne." },
+      { tag:"Związki nieorg.", q:"W notatkach: wodorotlenki grupy I tworzą roztwory alkaliczne zwane:", correct:"ługami", wrong:["kwasami","solami","aerozolami"], exp:"W materiale: grupa I → ługi." },
+      { tag:"Związki nieorg.", q:"W notatkach: wodorotlenki grupy II tworzą:", correct:"zasady", wrong:["kwasy beztlenowe","tlenki niemetali","sole obojętne"], exp:"W materiale: grupa II → zasady." },
+      { tag:"Związki nieorg.", q:"Ogólny wzór kwasów nieorganicznych wg notatek:", correct:"HₙRₘ", wrong:["M(OH)ₙ","EₙOₘ","R–COOH"], exp:"W materiale: kwasy nieorganiczne – HnRm." },
+      { tag:"Związki nieorg.", q:"W notatkach: kwasy nieorganiczne są niepalne, wyjątek to:", correct:"kwas cianowodorowy w wodzie (HCN aq)", wrong:["HCl","H₂SO₄","HNO₃"], exp:"W materiale: wyjątek – HCN aq." },
+      { tag:"Związki nieorg.", q:"Kwasy beztlenowe z notatek to m.in.:", correct:"HF, HCl, HBr, HI", wrong:["H₂SO₄, H₂SO₃, HNO₃","NaOH, KOH, Ca(OH)₂","CO₂, SO₂, NO"], exp:"W materiale: beztlenowe – HF/HCl/HBr/HI." },
+      { tag:"Związki nieorg.", q:"Woda królewska wg notatek ma stosunek HCl:HNO₃ równy:", correct:"3:1", wrong:["1:3","2:1","1:1"], exp:"W materiale: HCl : HNO3 = 3 : 1." },
+      { tag:"Związki nieorg.", q:"Oleum wg notatek to:", correct:"H₂SO₄ + SO₃", wrong:["H₂SO₄ + H₂O","HNO₃ + HClO₄","NaOH + HCl"], exp:"W materiale: oleum – H2SO4 + SO3." },
+      { tag:"Związki nieorg.", q:"Ogólny wzór soli wg notatek:", correct:"MₙRₘ", wrong:["HₙRₘ","M(OH)ₙ","R–OH"], exp:"W materiale: sole – MnRm." },
+      { tag:"Związki nieorg.", q:"Która reakcja z notatek przedstawia powstawanie węglanu wapnia?", correct:"CaO + CO₂ → CaCO₃", wrong:["NaOH + HCl → NaCl + H₂O","Zn + H₂SO₄ → ZnSO₄ + H₂","2 NaHCO₃ → Na₂CO₃ + CO₂ + H₂O"], exp:"W materiale: CaO + CO2 → CaCO3." },
+      { tag:"Związki nieorg.", q:"W notatkach: Na₂SO₄ jest solą:", correct:"obojętną", wrong:["kwasową","zasadową","amfoteryczną"], exp:"W materiale: Na2SO4 – obojętny." },
+      { tag:"Związki nieorg.", q:"W notatkach: FeSO₄ jest solą:", correct:"kwasową", wrong:["obojętną","zasadową","nie istnieje"], exp:"W materiale: FeSO4 – kwasowy." },
+
+      // Wodorki – rozpuszczalność/reakcja z wodą wg notatek
+      { tag:"Wodorki", q:"W notatkach: wodorki metali grupy I i II:", correct:"reagują z wodą niebezpiecznie wydzielając wodór", wrong:["są zawsze nierozpuszczalne w wodzie i obojętne","zawsze są gazami","nie mogą tworzyć zawiesin"], exp:"W materiale: grupa I/II – reakcja z wodą, wydziela się H2." },
+      { tag:"Wodorki", q:"Reakcja NaH + H₂O prowadzi do powstania:", correct:"NaOH i H₂", wrong:["NaCl i H₂O","Na₂O i HCl","Na₂SO₄ i H₂"], exp:"W materiale: NaH + H2O → NaOH + H2." },
+
+      // Stężenia (procentowe) – zadania z notatek
+      { tag:"Stężenia", q:"Stężenie procentowe Cp definiuje się jako:", correct:"(masa substancji / masa roztworu) × 100%", wrong:["(masa roztworu / masa substancji) × 100%","(liczba moli / objętość)","(masa rozpuszczalnika / masa roztworu) × 100%"], exp:"W notatkach: Cp – stężenie procentowe (klasyczna definicja)." },
+      { tag:"Stężenia", q:"Aby otrzymać 500 g roztworu o stężeniu 20%, masa substancji wynosi:", correct:"100 g", wrong:["20 g","400 g","250 g"], exp:"20% z 500 g to 100 g substancji." },
+      { tag:"Stężenia", q:"W zadaniu: 500 g roztworu 20% — masa rozpuszczalnika wynosi:", correct:"400 g", wrong:["100 g","480 g","20 g"], exp:"m(rozp)=500-100=400 g." },
+      { tag:"Stężenia", q:"Roztwór 600 g o stężeniu 30% ma masę substancji:", correct:"180 g", wrong:["30 g","200 g","420 g"], exp:"0,30×600=180 g." },
+      { tag:"Stężenia", q:"Jeśli do 600 g roztworu 30% dolano 200 g rozpuszczalnika, nowe stężenie to:", correct:"22,5%", wrong:["30%","15%","37,5%"], exp:"Masa substancji 180 g, masa roztworu 800 g → 180/800=22,5%." },
+      { tag:"Stężenia", q:"1 m³ to:", correct:"1000 dm³", wrong:["100 dm³","10 000 dm³","1 dm³"], exp:"W notatkach: 1 m3 = 1000 dm3." },
+      { tag:"Stężenia", q:"10 dm³ to:", correct:"10 000 cm³", wrong:["1 000 cm³","100 000 cm³","10 cm³"], exp:"W notatkach: 1 dm3 = 1000 cm3, więc 10 dm3 = 10 000 cm3." },
+      { tag:"Stężenia", q:"W zadaniu z acetonem: gęstość 0,79 g/cm³ odpowiada:", correct:"790 g/dm³", wrong:["79 g/dm³","7,9 g/dm³","0,79 g/dm³"], exp:"0,79 g/cm3 = 790 g/dm3 (bo 1 dm3 = 1000 cm3)." },
+      { tag:"Stężenia", q:"W zadaniu: 1 kg lakieru w 10 dm³ acetonu (d=0,79), masa acetonu wynosi:", correct:"7900 g", wrong:["790 g","79 000 g","10 000 g"], exp:"m = d×V = 790 g/dm3 × 10 dm3 = 7900 g." },
+      { tag:"Stężenia", q:"W zadaniu: 1 kg lakieru + 7900 g acetonu → masa roztworu:", correct:"8900 g", wrong:["7900 g","10 900 g","1000 g"], exp:"m_roztworu = 7900 + 1000 = 8900 g." },
+      { tag:"Stężenia", q:"W zadaniu: 1 kg lakieru w 10 dm³ acetonu (d=0,79), Cp wynosi ok.:", correct:"11,24%", wrong:["1,124%","22,48%","79%"], exp:"1000/8900≈0,11236 → 11,24%." },
+
+      // Węglowodory: alkany/alkeny/alkiny
+      { tag:"Organiczna", q:"Wzór ogólny alkanów:", correct:"CₙH₂ₙ₊₂", wrong:["CₙH₂ₙ","CₙH₂ₙ₋₂","R–OH"], exp:"W notatkach: alkany – CnH2n+2." },
+      { tag:"Organiczna", q:"Zakończenie nazwy alkanów w notatkach:", correct:"-an", wrong:["-en","-yn","-ol"], exp:"W materiale: alkany – „an”." },
+      { tag:"Organiczna", q:"Alkeny mają wzór ogólny:", correct:"CₙH₂ₙ", wrong:["CₙH₂ₙ₊₂","CₙH₂ₙ₋₂","HₙRₘ"], exp:"W notatkach: alkeny – CnH2n." },
+      { tag:"Organiczna", q:"Alkiny mają wzór ogólny:", correct:"CₙH₂ₙ₋₂", wrong:["CₙH₂ₙ","CₙH₂ₙ₊₂","M(OH)ₙ"], exp:"W notatkach: alkiny – CnH2n-2." },
+      { tag:"Organiczna", q:"Eten (CH₂=CH₂) może ulegać polimeryzacji do:", correct:"polietylenu (–CH₂–CH₂–)ₙ", wrong:["polipropylenu (–CH₂–CH(CH₃)–)ₙ","teflonu (–CF₂–CF₂–)ₙ","PVC (–CH₂–CHCl–)ₙ bez chloru"], exp:"W materiale: eten → polietylen." },
+      { tag:"Organiczna", q:"Węgiel czwartorzędowy wg notatek to węgiel połączony z:", correct:"czterema atomami węgla", wrong:["jednym atomem węgla","dwoma atomami węgla","trzema atomami węgla"], exp:"Definicja w notatkach: czwartorzędowy – 4 połączenia z węglami." },
+
+      // Spalanie metanu – reakcje z notatek
+      { tag:"Spalanie", q:"Spalanie całkowite metanu wg notatek:", correct:"CH₄ + 2 O₂ → CO₂ + 2 H₂O + Q", wrong:["CH₄ + O₂ → C + 2 H₂O + Q","CH₄ + 1½ O₂ → CO + 2 H₂O + Q","CH₄ + Cl₂ → CH₃Cl + HCl"], exp:"W materiale: pełne spalanie daje CO2 i H2O." },
+      { tag:"Spalanie", q:"Spalanie niecałkowite metanu (do CO) wg notatek:", correct:"CH₄ + 1½ O₂ → CO + 2 H₂O + Q", wrong:["CH₄ + 2 O₂ → CO₂ + 2 H₂O + Q","CH₄ + O₂ → C + 2 H₂O + Q","CH₄ + Cl₂ → CH₃Cl + HCl"], exp:"W materiale podano trzy warianty spalania." },
+      { tag:"Spalanie", q:"Spalanie metanu z wydzieleniem sadzy (C) wg notatek:", correct:"CH₄ + O₂ → C + 2 H₂O + Q", wrong:["CH₄ + 2 O₂ → CO₂ + 2 H₂O + Q","CH₄ + 1½ O₂ → CO + 2 H₂O + Q","C + CO₂ → 2 CO"], exp:"W notatkach: wariant z C." },
+
+      // Alkohole / aldehydy / ketony / kwasy / estry
+      { tag:"Organiczna", q:"Wzór ogólny alkoholi:", correct:"R–OH", wrong:["R–CHO","R–COOH","R₁–C(=O)–O–R₂"], exp:"W materiale: alkohole – R–OH." },
+      { tag:"Organiczna", q:"Metanol to:", correct:"CH₃OH", wrong:["C₂H₅OH","CH₃CHO","CH₃COCH₃"], exp:"W notatkach: CH3OH – metanol." },
+      { tag:"Organiczna", q:"Etanol to:", correct:"C₂H₅OH", wrong:["CH₃OH","HCHO","CH₃COCH₃"], exp:"W notatkach: C2H5OH – etanol." },
+      { tag:"Organiczna", q:"Alkohole monohydroksylowe mają:", correct:"jedną grupę –OH", wrong:["dwie grupy –OH","trzy grupy –OH","brak grup funkcyjnych"], exp:"W materiale: monohydroksylowe – jedna grupa –OH." },
+      { tag:"Organiczna", q:"Aldehydy mają wzór ogólny:", correct:"R–CHO", wrong:["R–OH","R–COOH","R–C(=O)–R"], exp:"W notatkach: aldehydy – R–CHO." },
+      { tag:"Organiczna", q:"Formaldehyd (metanal) ma wzór:", correct:"HCHO", wrong:["CH₃CHO","CH₃COCH₃","HCOOH"], exp:"W materiale: HCHO – formaldehyd." },
+      { tag:"Organiczna", q:"Ketony mają grupę funkcyjną:", correct:">C=O wewnątrz łańcucha (R–CO–R)", wrong:["–CHO","–OH","–COOH"], exp:"W notatkach: ketony – (R)CO(R)." },
+      { tag:"Organiczna", q:"Aceton (propanon) ma wzór:", correct:"CH₃COCH₃", wrong:["CH₃CHO","CH₃OH","HCOOH"], exp:"W materiale: CH3COCH3 – propanon = aceton." },
+      { tag:"Organiczna", q:"Kwasy organiczne mają wzór ogólny:", correct:"R–COOH", wrong:["R–CHO","R–OH","HₙRₘ"], exp:"W notatkach: kwasy organiczne – R–COOH." },
+      { tag:"Organiczna", q:"Kwas mrówkowy (metanowy) to:", correct:"HCOOH", wrong:["CH₃COOH","CH₃CH₂COOH","C₁₇H₃₅COOH"], exp:"W materiale: HCOOH – kwas mrówkowy." },
+      { tag:"Organiczna", q:"Kwas octowy (etanowy) to:", correct:"CH₃COOH", wrong:["HCOOH","CH₃CH₂COOH","CH₃(CH₂)₂COOH"], exp:"W materiale: CH3COOH – kwas octowy." },
+      { tag:"Organiczna", q:"Estry powstają z reakcji:", correct:"kwasu karboksylowego i alkoholu", wrong:["tlenku metalu i wody","zasady i kwasu beztlenowego","dwóch alkenów"], exp:"W notatkach: estry = kwas karboksylowy + alkohol." },
+      { tag:"Organiczna", q:"TNT wg notatek to:", correct:"2,4,6-trinitrotoluen", wrong:["nitrogliceryna","formaldehyd","polietylen"], exp:"W materiale: 2,4,6-trinitrotoluen = TNT." },
+
+      // Bodźce energetyczne + utleniacze
+      { tag:"Spalanie", q:"Bodźce energetyczne punktowe wg notatek to m.in.:", correct:"iskra, płomień zapałki, łuk elektryczny, wyładowania atmosferyczne", wrong:["nagrzana powierzchnia","powolne tarcie bez wzrostu temperatury","zawsze tylko promieniowanie słoneczne"], exp:"W materiale: punktowe – iskra, łuk, piorun itd." },
+      { tag:"Spalanie", q:"Bodźce energetyczne ciągłe wg notatek to:", correct:"nagrzana powierzchnia", wrong:["elektryczność statyczna","płomień zapałki","wyładowanie atmosferyczne"], exp:"W materiale: ciągłe – nagrzana powierzchnia." },
+      { tag:"Spalanie", q:"Który zestaw zawiera utleniacze z listy w notatkach?", correct:"fluor, chlor, brom, jod, chlorany, woda utleniona, KMnO₄, ozon", wrong:["metan, etan, propan, butan","NaCl, CaCO₃, SiO₂","woda, sól kuchenna, cukier"], exp:"W materiale: podano przykładową listę utleniaczy." },
+
+      // Teoria zderzeń aktywnych + Arrhenius
+      { tag:"Kinetyka", q:"Równanie Arrheniusa z notatek:", correct:"k = k₀ · e^(−Ea/RT)", wrong:["k = Ea · RT · k₀","k = k₀ · (Ea/RT)","k = RT / Ea"], exp:"W materiale zapisano: k = k0 × e^(−Ea/RT)." },
+      { tag:"Kinetyka", q:"W równaniu Arrheniusa Ea oznacza:", correct:"energię aktywacji (J/mol)", wrong:["entalpię spalania (kJ/kg)","gęstość względem powietrza","liczbę moli"], exp:"W notatkach: Ea – energia aktywacji." },
+      { tag:"Kinetyka", q:"W równaniu Arrheniusa T oznacza:", correct:"temperaturę w kelwinach (K)", wrong:["temperaturę w °C","czas reakcji w sekundach","ciśnienie w hPa"], exp:"W materiale: T – temperatura (K)." },
+      { tag:"Kinetyka", q:"Teoria zderzeń aktywnych mówi, że reakcja zachodzi gdy:", correct:"zderzenia są efektywne i cząsteczki mają energię ≥ Ea", wrong:["zawsze każde zderzenie prowadzi do reakcji","energia nie ma znaczenia, liczy się kolor reagentów","tylko przy 0°C"], exp:"W notatkach: nie wszystkie zderzenia są efektywne, liczy się energia aktywacji." },
+
+      // Spalanie – warunki, typy, płomień
+      { tag:"Spalanie", q:"Warunki zaistnienia spalania płomieniowego wg notatek obejmują m.in.:", correct:"paliwo, utleniacz, źródło ciepła oraz obecność rodników w płomieniu", wrong:["tylko paliwo i woda","wyłącznie CO₂ i brak tlenu","tylko wysoka wilgotność powietrza"], exp:"W notatkach: paliwo + utleniacz + źródło ciepła + rodniki." },
+      { tag:"Spalanie", q:"Spalanie homogeniczne wg notatek to takie, gdzie:", correct:"reagenty spalają się w tym samym stanie skupienia (brak granicy faz)", wrong:["zawsze pali się drewno","zawsze jest to spalanie cieczy na powierzchni","zawsze tworzy się osad"], exp:"W materiale: homogeniczne – ten sam stan skupienia." },
+      { tag:"Spalanie", q:"Spalanie heterogeniczne wg notatek to takie, gdzie:", correct:"reagenty są w różnych stanach skupienia (istnieje granica faz)", wrong:["zawsze gaz w gazie","zawsze ciecz w cieczy","zawsze zachodzi bez tlenu"], exp:"W materiale: heterogeniczne – różne stany skupienia." },
+      { tag:"Spalanie", q:"Spalanie dyfuzyjne wg notatek oznacza, że:", correct:"paliwo i powietrze są przed zapłonem oddzielone i mieszają się w strefie spalania", wrong:["paliwo i powietrze są wstępnie zmieszane przed zapłonem","zawsze występuje wyłącznie w silniku","nie wymaga tlenu"], exp:"W notatkach: dyfuzyjne – oddzielone przed zapoczątkowaniem spalania." },
+      { tag:"Spalanie", q:"Spalanie kinetyczne wg notatek oznacza, że:", correct:"spala się mieszanina wstępnie zmieszana (paliwo+powietrze)", wrong:["paliwo i powietrze są rozdzielone aż do płomienia","zawsze powstaje sadza","zawsze jest bezpłomieniowe"], exp:"W materiale: kinetyczne – wstępnie zmieszane." },
+      { tag:"Spalanie", q:"Ze względu na gazodynamikę płomienia wyróżnia się przepływ:", correct:"laminarny i turbulentny", wrong:["jonowy i kowalencyjny","metaliczny i niemetaliczny","kwasowy i zasadowy"], exp:"W notatkach: laminarnie / turbulentnie." },
+      { tag:"Spalanie", q:"Płomień to wg notatek:", correct:"widzialna objętość gazowa, gdzie zachodzą rozkład termiczny, utlenianie i spalanie", wrong:["zawsze stała bryła z popiołu","wyłącznie para wodna","obszar bez reakcji chemicznych"], exp:"Definicja płomienia w materiale." },
+      { tag:"Spalanie", q:"Płomień dyfuzyjny wg notatek to:", correct:"płomień świecy jest przykładem płomienia dyfuzyjnego", wrong:["zawsze niewidzialny płomień wodoru","płomień powstający wyłącznie w próżni","płomień tylko w mieszance wstępnie zmieszanej"], exp:"W materiale: przykład płomienia dyfuzyjnego – świeca." },
+      { tag:"Spalanie", q:"Strefa spalania wg notatek to:", correct:"bardzo cienka warstwa płomienia, gdzie powstaje i spala się mieszanina paliwa z powietrzem", wrong:["cała objętość dymu nad pożarem","obszar bez tlenu w środku pomieszczenia","miejsce, gdzie nic się nie dzieje chemicznie"], exp:"Definicja strefy spalania w notatkach." },
+      { tag:"Spalanie", q:"Teoretyczna temperatura płomienia wg notatek to najwyższa temperatura, gdy:", correct:"ilość powietrza do spalania jest równa ilości teoretycznej (bez nadmiaru)", wrong:["zawsze jest nadmiar powietrza","spalanie jest niecałkowite","całe ciepło ucieka do otoczenia"], exp:"W materiale: teoretyczna temp. przy powietrzu teoretycznym." },
+      { tag:"Spalanie", q:"Rzeczywista temperatura spalania w pożarze jest niższa, ponieważ m.in.:", correct:"spalanie zachodzi w nadmiarze powietrza, bywa niecałkowite i część ciepła jest tracona", wrong:["zawsze brak tlenu","zawsze brak paliwa","bo powietrze ma masę 0"], exp:"W notatkach podano przyczyny niższej temperatury rzeczywistej." },
+      { tag:"Spalanie", q:"Ciepło spalania wg notatek to:", correct:"ilość ciepła przy całkowitym spaleniu jednostki masy, zakładając że woda jest ciekła", wrong:["to samo co gęstość względna","ciepło przy spalaniu bez tlenu","ciepło utworzenia rodników"], exp:"Definicja ciepła spalania w materiale." },
+      { tag:"Spalanie", q:"Wartość opałowa wg notatek różni się tym, że zakłada:", correct:"wodę w stanie pary w produktach spalania", wrong:["wodę zawsze jako lód","brak produktów spalania","że spalanie jest zawsze niecałkowite"], exp:"W notatkach: wartość opałowa – woda jako para." },
+
+      // Uzupełniające: CO, CS2, reakcja Boudouarda
+      { tag:"Gazy", q:"W notatkach: tlenek węgla (CO) jest:", correct:"trujący, palny i wybuchowy", wrong:["nietrujący i niepalny","tylko obojętny gaz techniczny","zawsze cięższy od powietrza (Dp>2)"], exp:"W materiale: CO – trujący, palny, wybuchowy." },
+      { tag:"Gazy", q:"Reakcja: C + CO₂ (1000°C) → 2 CO dotyczy powstawania:", correct:"tlenku węgla (CO)", wrong:["dwutlenku siarki","wodorotlenku sodu","etanolu"], exp:"W materiale: C + CO2 → 2CO." },
+      { tag:"Bezpieczeństwo", q:"Dwusiarczek węgla (CS₂) opisano jako:", correct:"bardzo niebezpieczny", wrong:["zupełnie obojętny i bezpieczny","zawsze nierozpuszczalny i niepalny","tlenek metalu"], exp:"W notatkach: „Dwusiarczek węgla – bardzo niebezpieczny”." },
+
+      // Dodatkowe pytania z różnych fragmentów notatek (żeby było 120+ w pełni)
+      { tag:"Podstawy", q:"W tablicy Mendelejewa w notatkach kolor czerwony oznacza:", correct:"gazy", wrong:["ciała stałe","ciecze","pierwiastki promieniotwórcze"], exp:"W notatkach: czerwone – gazy." },
+      { tag:"Podstawy", q:"W tablicy Mendelejewa w notatkach kolor niebieski oznacza:", correct:"ciecze", wrong:["gazy","ciała stałe","metale"], exp:"W notatkach: niebieskie – ciecze." },
+      { tag:"Podstawy", q:"W tablicy Mendelejewa w notatkach kolor czarny oznacza:", correct:"ciała stałe", wrong:["ciecze","gazy","plazmę"], exp:"W notatkach: czarne – ciała stałe." },
+
+      { tag:"Organiczna", q:"Acetylen wg notatek to:", correct:"etyn (etin)", wrong:["eten","etan","metan"], exp:"W materiale: etyn = etin = acetylen." },
+      { tag:"Organiczna", q:"Acetylen wg notatek pali się w powietrzu w temperaturze około:", correct:"2200–2300°C", wrong:["800–900°C","1200–1400°C","3300°C"], exp:"W notatkach: w powietrzu 2200–2300°C; w tlenie ~3300°C." },
+      { tag:"Organiczna", q:"Acetylen spalający się w tlenie wg notatek ma temperaturę około:", correct:"3300°C", wrong:["2200°C","1000°C","1500°C"], exp:"W materiale: w tlenie 3300°C." },
+      { tag:"Organiczna", q:"W notatkach: substancje pochodzenia organicznego to w ~99%:", correct:"substancje palne", wrong:["substancje niepalne","metale ciężkie","wyłącznie sole"], exp:"W notatkach: „substancje pochodzenia organicznego to 99% substancje palne”." },
+
+      { tag:"Reakcje", q:"Reakcja zobojętniania to szczególny przypadek:", correct:"wymiany podwójnej", wrong:["wymiany pojedynczej","syntezy","analizy"], exp:"W materiale: wymiana podwójna = zobojętnianie (przykład NaOH+HCl)." },
+
+      { tag:"Związki nieorg.", q:"Tlenki metali (poza I i II grupą) wg notatek w wodzie:", correct:"zwykle są nierozpuszczalne i tworzą zawiesinę", wrong:["zawsze tworzą ługi","zawsze tworzą kwasy tlenowe","zawsze tworzą emulsję"], exp:"W notatkach: pozostałe tlenki metali – nierozpuszczalne, zawiesina." },
+
+      { tag:"Związki nieorg.", q:"Kwasy tlenowe (oksokwasy) wg notatek powstają np. z reakcji:", correct:"SO₃ + H₂O → H₂SO₄", wrong:["NaOH + HCl → NaCl + H₂O","Zn + 2 HCl → ZnCl₂ + H₂","CaCO₃ → CaO + CO₂"], exp:"W materiale: SO3 + H2O → H2SO4; SO2 + H2O → H2SO3 itd." },
+
+      { tag:"Spalanie", q:"W materiale: mieszanina palna składa się z:", correct:"materiału palnego i utleniacza", wrong:["tylko z wody","zawsze z CO₂ i N₂","wyłącznie z sadzy"], exp:"W notatkach: mieszanina palna: materiał palny + utleniacz." },
+
+      // --- Pytania uzupełniające (żeby było równo 120) ---
+      { tag:"Organiczna", q:"Nitrogliceryna w notatkach to związek związany z:", correct:"gliceryną i grupami –O–NO₂", wrong:["etanolem i –COOH","metanolem i –CHO","alkanami bez grup funkcyjnych"], exp:"W notatkach pokazano schemat nitrogliceryny z grupami azotanowymi." },
+      { tag:"Organiczna", q:"Fenol w notatkach zestawiono z:", correct:"aniliną (aminobenzenem) i toluenem (metylobenzenem)", wrong:["NaOH i HCl","SO₂ i SO₃","CaO i CaCO₃"], exp:"W materiale: fenol, anilina, toluen wymienione obok siebie." },
+      { tag:"Gazy", q:"W notatkach: spalanie w tlenie w porównaniu do powietrza:", correct:"jest szybsze i ma wyższą temperaturę", wrong:["jest wolniejsze i ma niższą temperaturę","nie zachodzi","zawsze daje tylko CO"], exp:"W materiale: w powietrzu wolniej i niższa T; w tlenie szybciej i wyższa T." },
+      { tag:"Spalanie", q:"Spalanie całkowite wg notatek oznacza, że:", correct:"całe paliwo ulega spaleniu i w popiele nie ma części palnych", wrong:["zawsze powstaje dużo CO","zawsze zostaje niespalone paliwo","zawsze zachodzi bez tlenu"], exp:"W materiale: spalanie całkowite – brak części palnych w pozostałościach." },
+      { tag:"Spalanie", q:"Spalanie niecałkowite wg notatek oznacza, że:", correct:"paliwo nie ulega całkowitemu spaleniu, a produkty można dalej utleniać", wrong:["zawsze jest całkowite i zupełne","nie powstają żadne produkty","zawsze powstaje tylko popiół"], exp:"W notatkach: produkty mogą być dalej utleniane (np. CO → CO2)." },
+      { tag:"Spalanie", q:"W notatkach: typ promieniowania płomienia zależy od:", correct:"rodzaju paliwa i zawartości węgla/tlenu", wrong:["wyłącznie od ciśnienia atmosferycznego","tylko od koloru płomienia","zawsze od pH roztworu"], exp:"W materiale: duża zawartość C → sadza i większa emisja." }
+    ];
+
+    // Upewniamy się, że jest co najmniej 120 (w razie zmian)
+    // Jeśli kiedyś dodasz nowe pytania, po prostu dopisz do BANK.
+
+    // ---------- app state ----------
+    let QUESTIONS = [];
+    let chosen = [];
+    let i = 0;
+    let score = 0;
+    let locked = false;
+    let answersLog = []; // {q, chosenIndex, correctIndex, options, exp, tag}
+
+    const el = {
+      screenStart: $("#screenStart"),
+      screenQuiz: $("#screenQuiz"),
+      screenResults: $("#screenResults"),
+      screenPreview: $("#screenPreview"),
+      statusBadge: $("#statusBadge"),
+      poolInfo: $("#poolInfo"),
+      countSelect: $("#countSelect"),
+      shuffleQuestions: $("#shuffleQuestions"),
+      showExplain: $("#showExplain"),
+      studyMode: $("#studyMode"),
+
+      btnStart: $("#btnStart"),
+      btnPreview: $("#btnPreview"),
+      btnBackFromPreview: $("#btnBackFromPreview"),
+
+      qCounter: $("#qCounter"),
+      scoreBadge: $("#scoreBadge"),
+      progressBar: $("#progressBar"),
+      qText: $("#qText"),
+      answers: $("#answers"),
+      explainBox: $("#explainBox"),
+      hintLine: $("#hintLine"),
+
+      btnNext: $("#btnNext"),
+      btnPrev: $("#btnPrev"),
+      btnQuit: $("#btnQuit"),
+
+      summaryLine: $("#summaryLine"),
+      resultBar: $("#resultBar"),
+      wrongList: $("#wrongList"),
+      btnRestart: $("#btnRestart"),
+      btnReviewWrong: $("#btnReviewWrong"),
+
+      previewList: $("#previewList")
+    };
+
+    function setStatus(text){ el.statusBadge.textContent = text; }
+
+    function showScreen(name){
+      el.screenStart.classList.add("hidden");
+      el.screenQuiz.classList.add("hidden");
+      el.screenResults.classList.add("hidden");
+      el.screenPreview.classList.add("hidden");
+      if(name==="start") el.screenStart.classList.remove("hidden");
+      if(name==="quiz") el.screenQuiz.classList.remove("hidden");
+      if(name==="results") el.screenResults.classList.remove("hidden");
+      if(name==="preview") el.screenPreview.classList.remove("hidden");
+    }
+
+    function updatePoolInfo(){
+      el.poolInfo.textContent = `Pula: ${BANK.length} pytań (w teście wybierzesz 100/110/120).`;
+    }
+
+    function buildAllQuestions(){
+      QUESTIONS = BANK.map(buildQuestion);
+    }
+
+    function startQuiz(){
+      buildAllQuestions();
+
+      const count = Number(el.countSelect.value);
+      chosen = [...QUESTIONS];
+
+      if(el.shuffleQuestions.checked) shuffle(chosen);
+      chosen = chosen.slice(0, Math.min(count, chosen.length));
+
+      i = 0;
+      score = 0;
+      locked = false;
+      answersLog = [];
+
+      setStatus("W trakcie testu");
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      locked = false;
+      el.btnNext.disabled = true;
+
+      const total = chosen.length;
+      const q = chosen[i];
+
+      el.qCounter.textContent = `Pytanie ${i+1}/${total}`;
+      el.scoreBadge.textContent = `Wynik: ${score}`;
+      el.progressBar.style.width = `${Math.round(((i)/total)*100)}%`;
+
+      el.qText.innerHTML = escapeHtml(q.q);
+      el.answers.innerHTML = "";
+      el.explainBox.classList.remove("show");
+      el.explainBox.innerHTML = "";
+
+      const keys = ["A","B","C","D"];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "ans";
+        btn.type = "button";
+        btn.innerHTML = `<div class="key">${keys[idx]}</div><div>${escapeHtml(opt)}</div>`;
+        btn.addEventListener("click", () => chooseAnswer(idx, btn));
+        el.answers.appendChild(btn);
+      });
+
+      el.btnPrev.disabled = (i===0);
+      el.hintLine.textContent = el.studyMode.checked
+        ? "Tryb nauki: po odpowiedzi możesz spokojnie przeczytać wyjaśnienie i dopiero kliknąć „Dalej”."
+        : "Wybierz odpowiedź. Po wyborze pojawi się wyjaśnienie, a potem „Dalej”.";
+
+      // jeśli wracamy do pytania już rozwiązanego:
+      if(answersLog[i]){
+        lockAndShow(answersLog[i].chosenIndex);
+      }
+    }
+
+    function chooseAnswer(idx){
+      if(locked) return;
+
+      const q = chosen[i];
+      const correct = (idx === q.correctIndex);
+
+      // zaznaczenia
+      const buttons = [...el.answers.querySelectorAll(".ans")];
+      buttons.forEach((b, j) => {
+        b.disabled = true;
+        if(j === q.correctIndex) b.classList.add("correct");
+        if(j === idx && !correct) b.classList.add("wrong");
+      });
+
+      if(correct) score++;
+
+      locked = true;
+      el.btnNext.disabled = false;
+
+      if(el.showExplain.checked && q.exp){
+        const prefix = correct ? "✅ Dobrze." : "❌ Źle.";
+        el.explainBox.innerHTML = `<b>${prefix}</b> ${escapeHtml(q.exp)}`;
+        el.explainBox.classList.add("show");
+      }
+
+      // log
+      answersLog[i] = {
+        q: q.q,
+        tag: q.tag,
+        chosenIndex: idx,
+        correctIndex: q.correctIndex,
+        options: q.options,
+        exp: q.exp
+      };
+
+      el.progressBar.style.width = `${Math.round(((i+1)/chosen.length)*100)}%`;
+      el.scoreBadge.textContent = `Wynik: ${score}`;
+    }
+
+    function lockAndShow(chosenIdx){
+      const q = chosen[i];
+      const buttons = [...el.answers.querySelectorAll(".ans")];
+      buttons.forEach((b, j) => {
+        b.disabled = true;
+        if(j === q.correctIndex) b.classList.add("correct");
+        if(j === chosenIdx && chosenIdx !== q.correctIndex) b.classList.add("wrong");
+      });
+      locked = true;
+      el.btnNext.disabled = false;
+
+      if(el.showExplain.checked && q.exp){
+        const correct = (chosenIdx === q.correctIndex);
+        const prefix = correct ? "✅ Dobrze." : "❌ Źle.";
+        el.explainBox.innerHTML = `<b>${prefix}</b> ${escapeHtml(q.exp)}`;
+        el.explainBox.classList.add("show");
+      }
+      el.scoreBadge.textContent = `Wynik: ${score}`;
+      el.progressBar.style.width = `${Math.round(((i+1)/chosen.length)*100)}%`;
+    }
+
+    function next(){
+      if(!locked && !answersLog[i]) return; // brak odpowiedzi
+      if(i < chosen.length - 1){
+        i++;
+        renderQuestion();
+      }else{
+        finish();
+      }
+    }
+
+    function prev(){
+      if(i===0) return;
+
+      // kiedy cofamy, musimy odtworzyć score na podstawie logów
+      i--;
+      recomputeScore();
+      renderQuestion();
+    }
+
+    function recomputeScore(){
+      let s = 0;
+      for(let k=0;k<answersLog.length;k++){
+        const a = answersLog[k];
+        if(a && a.chosenIndex === a.correctIndex) s++;
+      }
+      score = s;
+    }
+
+    function finish(){
+      recomputeScore();
+      setStatus("Zakończono");
+      showScreen("results");
+
+      const total = chosen.length;
+      const pct = Math.round((score/total)*100);
+      el.summaryLine.innerHTML = `Wynik: <b>${score}/${total}</b> (${pct}%).`;
+      el.resultBar.style.width = `${pct}%`;
+
+      // lista błędnych
+      const wrong = [];
+      answersLog.forEach((a, idx) => {
+        if(!a) return;
+        if(a.chosenIndex !== a.correctIndex){
+          wrong.push({ idx, ...a });
+        }
+      });
+
+      if(wrong.length === 0){
+        el.wrongList.innerHTML = `<li class="small">Brak błędów 🎉</li>`;
+      }else{
+        el.wrongList.innerHTML = wrong.slice(0, 30).map(w => {
+          const chosenKey = ["A","B","C","D"][w.chosenIndex];
+          const correctKey = ["A","B","C","D"][w.correctIndex];
+          return `
+            <li class="item">
+              <div><b>${escapeHtml(w.q)}</b>
+                <span class="pill bad">Twoja: ${chosenKey}</span>
+                <span class="pill good">Poprawna: ${correctKey}</span>
+              </div>
+              <div class="small" style="margin-top:6px;">
+                ✅ ${escapeHtml(w.options[w.correctIndex])}<br/>
+                ❌ ${escapeHtml(w.options[w.chosenIndex])}
+              </div>
+              ${w.exp ? `<div class="small" style="margin-top:8px;">Wyjaśnienie: ${escapeHtml(w.exp)}</div>` : ""}
+            </li>
+          `;
+        }).join("");
+        if(wrong.length > 30){
+          el.wrongList.insertAdjacentHTML("beforeend",
+            `<li class="small">…i jeszcze ${wrong.length-30} błędnych (lista ucięta dla czytelności).</li>`);
+        }
+      }
+    }
+
+    function buildPreview(){
+      el.previewList.innerHTML = BANK.slice(0, 120).map((b, idx) => `
+        <li class="item">
+          <div><b>#${idx+1}</b> <span class="pill">${escapeHtml(b.tag || "—")}</span></div>
+          <div style="margin-top:6px;">${escapeHtml(b.q)}</div>
+        </li>
+      `).join("");
+    }
+
+    // ---------- events ----------
+    el.btnStart.addEventListener("click", startQuiz);
+
+    el.btnNext.addEventListener("click", next);
+    el.btnPrev.addEventListener("click", prev);
+    el.btnQuit.addEventListener("click", () => finish());
+
+    el.btnRestart.addEventListener("click", () => {
+      setStatus("Gotowy");
+      showScreen("start");
+    });
+
+    el.btnReviewWrong.addEventListener("click", () => {
+      // po prostu przewiń do listy błędnych
+      el.wrongList.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+
+    el.btnPreview.addEventListener("click", () => {
+      buildPreview();
+      showScreen("preview");
+      setStatus("Podgląd puli");
+    });
+
+    el.btnBackFromPreview.addEventListener("click", () => {
+      showScreen("start");
+      setStatus("Gotowy");
+    });
+
+    // init
+    updatePoolInfo();
+    buildAllQuestions();
+  </script>
+</body>
+</html>
